@@ -32,7 +32,9 @@ const CONFIG = {
      The form POSTs JSON. Only an HTTP 2xx response counts as a saved lead.
      While this is empty, submissions are NOT saved: the visitor is asked to call or WhatsApp instead,
      and no generate_lead event fires. */
-  enquiryEndpoint: "",
+  /* FormSubmit (formsubmit.co) emails every enquiry to the address below. No server needed.
+     The very first enquiry triggers an "Activate Form" email to this inbox: click Activate once. */
+  enquiryEndpoint: "https://formsubmit.co/ajax/heavenspath111@gmail.com",
   /* "json"  -> Content-Type: application/json (most backends / CRMs)
      "text"  -> JSON body sent as text/plain (avoids CORS preflight; use for Google Apps Script)
      "form"  -> application/x-www-form-urlencoded (classic PHP $_POST)                         */
@@ -753,6 +755,12 @@ async function handleSubmit(form) {
   };
   delete payload.company;
   if (!payload.travel_date) { delete payload.travel_date; delete payload.travel_date_readable; }
+  if (/formsubmit\.co/.test(CONFIG.enquiryEndpoint)) {
+    // Email formatting options for FormSubmit
+    payload._subject = `New Kashmir enquiry: ${data.name} (${data.package || "package not chosen"})`;
+    payload._template = "table";
+    payload._captcha = "false";
+  }
 
   const original = btn.innerHTML;
   btn.disabled = true;
@@ -780,7 +788,7 @@ async function handleSubmit(form) {
     // A JSON body with { success: false } or { ok: false } is treated as a failure
     let json = null;
     try { json = await res.clone().json(); } catch (e) { /* non-JSON 2xx is fine */ }
-    if (json && (json.success === false || json.ok === false)) throw new Error(json.message || "Rejected by server");
+    if (json && (json.success === false || json.success === "false" || json.ok === false)) throw new Error(json.message || "Rejected by server");
 
     /* ---- SUCCESS: the only place a lead conversion fires ---- */
     const leadEvent = {
