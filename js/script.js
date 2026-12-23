@@ -448,12 +448,12 @@ function todayISO() {
 function initForms() {
   const names = packageNames();
   $$("select[data-packages]").forEach((sel) => {
-    sel.innerHTML = `<option value="">Select Package</option>` +
+    sel.innerHTML = `<option value="">Package</option>` +
       names.map((n) => `<option>${escapeHtml(n)}</option>`).join("") +
       `<option>${NOT_SURE}</option>`;
   });
   $$("select[data-travellers]").forEach((sel) => {
-    let html = `<option value="">No. of Travellers</option>`;
+    let html = `<option value="">Travellers</option>`;
     for (let i = 1; i <= 10; i++) html += `<option value="${i}">${i} ${i === 1 ? "traveller" : "travellers"}</option>`;
     html += `<option value="10+">More than 10</option>`;
     sel.innerHTML = html;
@@ -630,13 +630,25 @@ function openModal(pkg, opts = {}) {
 function initKeyboardAwareModal() {
   const vv = window.visualViewport;
   if (!modal || !vv) return;
-  const fit = () => {
-    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    modal.style.setProperty("--kb", kb + "px");
-    modal.style.setProperty("--vvh", vv.height + "px");
+  let raf = 0, lastKb = -1;
+  const apply = () => {
+    raf = 0;
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    // Address-bar show/hide changes the height by under ~120px: ignore it, so the popup stays still.
+    const open = kb > 120;
+    const next = open ? kb : 0;
+    if (next === lastKb) return;
+    lastKb = next;
+    if (open) {
+      modal.style.setProperty("--kb", kb + "px");
+      modal.style.setProperty("--vvh", Math.round(vv.height) + "px");
+    } else {
+      modal.style.removeProperty("--kb");
+      modal.style.removeProperty("--vvh");
+    }
   };
+  const fit = () => { if (!raf) raf = requestAnimationFrame(apply); };
   vv.addEventListener("resize", fit);
-  vv.addEventListener("scroll", fit);
   fit();
   modal.addEventListener("focusin", (e) => {
     if (!e.target.matches("input, select, textarea")) return;

@@ -706,3 +706,30 @@ h2 { font-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.2rem); }
 }
 @keyframes modal-pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .modal[open] { animation: none; } }
+
+/* ---------- Steadier popup + shorter forms on phones ---------- */
+body.modal-open { overflow: hidden; }
+.modal { overscroll-behavior: contain; }
+@media (max-width: 599.98px) {
+  .modal[open] { animation: none; }               /* no movement while it settles */
+  .modal .quote-logo, .modal-desc { display: none; }
+  .modal-card { padding: 14px 12px 12px; }
+  .modal-title { font-size: 1.05rem; line-height: 1.3; margin: 2px 0 12px; padding-inline: 34px 34px; }
+  .modal-close { top: 8px; right: 8px; }
+
+  .enquiry-form, .field-row { gap: 8px; }
+  .field input, .field select { height: 44px; }
+  .field-icon { top: 12px; }
+  .enquiry-form .btn[type="submit"] { min-height: 46px; }
+  .form-privacy { margin-top: 0; font-size: .72rem; line-height: 1.4; }
+  .modal-alt { font-size: .74rem; line-height: 1.4; margin-top: 4px; }
+
+  /* Hero quote card: no second logo (the header has one), travellers + package side by side */
+  .quote-card .quote-logo { display: none; }
+  .quote-card { padding: 14px 12px 12px; }
+  .quote-title { font-size: 1.25rem; margin-top: 0; }
+  .quote-note { font-size: .82rem; margin: 2px 0 10px; }
+  .quote-card .enquiry-form > .field-row:nth-child(2) { grid-template-columns: 1fr 1fr; }
+  .quote-trust { flex-wrap: nowrap; justify-content: center; gap: 10px; margin-top: 8px; font-size: .72rem; white-space: nowrap; }
+  .quote-trust svg { width: 13px; height: 13px; }
+}
