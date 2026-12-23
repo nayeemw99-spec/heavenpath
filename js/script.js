@@ -39,6 +39,8 @@ const CONFIG = {
      "text"  -> JSON body sent as text/plain (avoids CORS preflight; use for Google Apps Script)
      "form"  -> application/x-www-form-urlencoded (classic PHP $_POST)                         */
   enquiryEndpointMode: "json",
+  /* After an enquiry is delivered, visitors go to this page. Empty = show the "Enquiry sent" popup instead. */
+  thankYouUrl: "thank-you.html",
   requestTimeoutMs: 15000,
 
   /* Tracking. Preferred: Google Tag Manager — all events go to window.dataLayer.
@@ -763,6 +765,7 @@ async function handleSubmit(form) {
   }
 
   const original = btn.innerHTML;
+  let redirecting = false;
   btn.disabled = true;
   btn.textContent = "Sending…";
 
@@ -798,8 +801,26 @@ async function handleSubmit(form) {
       lead_id: (json && (json.id || json.lead_id)) || undefined
     };
     if (CONFIG.enhancedConversions) leadEvent.user_data = { phone_number: data.phone };
-    track("generate_lead", leadEvent);
 
+    if (CONFIG.thankYouUrl) {
+      // Hand the summary to the thank-you page (same tab, cleared when the tab closes)
+      try {
+        sessionStorage.setItem("hp_lead", JSON.stringify({
+          name: data.name, phone: data.phone, travellers: data.travellers,
+          package: data.package === NOT_SURE ? "" : data.package
+        }));
+      } catch (e) { /* private mode: the thank-you page shows its generic text */ }
+      // Redirect once GTM has sent the conversion tags, or after 1.2 s at the latest
+      let gone = false;
+      const go = () => { if (!gone) { gone = true; location.href = CONFIG.thankYouUrl; } };
+      track("generate_lead", { ...leadEvent, eventCallback: go, eventTimeout: 1200 });
+      setTimeout(go, CONFIG.gtmId ? 1200 : 150);
+      btn.textContent = "Sent! Redirecting…";
+      redirecting = true;
+      return;
+    }
+
+    track("generate_lead", leadEvent);
     form.reset();
     $$("input[data-date]", form).forEach((inp) => { inp.type = "text"; });
     $$("[aria-invalid]", form).forEach((el) => el.removeAttribute("aria-invalid"));
@@ -812,8 +833,7 @@ async function handleSubmit(form) {
     showFallback(form, data, "failed");
   } finally {
     if (timer) clearTimeout(timer);
-    btn.disabled = false;
-    btn.innerHTML = original;
+    if (!redirecting) { btn.disabled = false; btn.innerHTML = original; }
   }
 }
 

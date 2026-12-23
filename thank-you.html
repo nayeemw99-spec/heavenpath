@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thank You | Heaven's Path Tours and Travels</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/images/favicon-48.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { min-height: 100vh; display: grid; place-items: center; background: var(--mist); padding: 24px 16px; }
+    .ty { width: 100%; max-width: 520px; background: #fff; border-radius: 22px; box-shadow: 0 18px 50px rgba(15,37,66,.12); padding: 36px 28px 30px; text-align: center; }
+    .ty-logo { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; }
+    .ty-tick { width: 64px; height: 64px; border-radius: 50%; background: var(--wa); color: #fff; display: grid; place-items: center; margin: 0 auto 16px; }
+    .ty h1 { font-family: var(--sans); font-weight: 800; letter-spacing: -.02em; color: var(--navy); font-size: clamp(1.6rem, 5vw, 2rem); margin-bottom: 10px; }
+    .ty-lead { color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+    .ty-summary { text-align: left; background: var(--mist); border-radius: 14px; padding: 14px 18px; margin: 0 0 20px; }
+    .ty-summary div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: .95rem; }
+    .ty-summary div:last-child { border-bottom: 0; }
+    .ty-summary dt { color: var(--muted); }
+    .ty-summary dd { font-weight: 700; color: var(--navy); text-align: right; overflow-wrap: anywhere; }
+    .ty-next { font-weight: 700; color: var(--navy); margin-bottom: 14px; }
+    .ty-actions { display: grid; gap: 10px; }
+    .ty-actions .btn { width: 100%; justify-content: center; }
+    .ty-home { display: inline-block; margin-top: 18px; color: var(--navy); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="ty">
+    <img class="ty-logo" src="assets/images/logo-128.webp" alt="Heaven's Path Tours and Travels" width="72" height="72">
+    <div class="ty-tick" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h1 id="ty-title">Thank you!</h1>
+    <p class="ty-lead" id="ty-lead">We've received your Kashmir trip enquiry. Our team will contact you soon on call or WhatsApp.</p>
+
+    <dl class="ty-summary" id="ty-summary" hidden></dl>
+
+    <p class="ty-next">Want a faster reply? Message us now.</p>
+    <div class="ty-actions">
+      <a class="btn btn-wa btn-lg" id="ty-wa" href="https://wa.me/917051940056" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>
+        Chat on WhatsApp</a>
+      <a class="btn btn-outline-dark btn-lg" href="tel:+917051940056">Call +91 70519 40056</a>
+    </div>
+    <a class="ty-home" href="./">&larr; Back to Kashmir tour packages</a>
+  </main>
+
+  <script>
+    // Shows the details the visitor just sent (saved by js/script.js in this browser tab only).
+    (function () {
+      var lead = null;
+      try { lead = JSON.parse(sessionStorage.getItem("hp_lead") || "null"); } catch (e) {}
+      if (!lead || !lead.name) return;
+
+      var first = String(lead.name).trim().split(/\s+/)[0];
+      document.getElementById("ty-title").textContent = "Thank you, " + first + "!";
+      document.getElementById("ty-lead").textContent =
+        "We've received your enquiry. Our team will contact you soon on " + lead.phone + ".";
+
+      var rows = [["Name", lead.name], ["Mobile", lead.phone], ["Travellers", lead.travellers], ["Package", lead.package]];
+      var dl = document.getElementById("ty-summary");
+      rows.forEach(function (r) {
+        if (!r[1]) return;
+        var div = document.createElement("div");
+        var dt = document.createElement("dt"); dt.textContent = r[0];
+        var dd = document.createElement("dd"); dd.textContent = r[1];
+        div.appendChild(dt); div.appendChild(dd); dl.appendChild(div);
+      });
+      dl.hidden = false;
+
+      var msg = "Hello Heaven's Path, I just sent an enquiry on your website.\nName: " + lead.name +
+        (lead.package ? "\nPackage: " + lead.package : "") + (lead.travellers ? "\nTravellers: " + lead.travellers : "");
+      document.getElementById("ty-wa").href = "https://wa.me/917051940056?text=" + encodeURIComponent(msg);
+    })();
+  </script>
+</body>
+</html>
