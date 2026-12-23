@@ -374,6 +374,7 @@ function initHeader() {
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.classList.toggle("menu-open", open);
     update();
   };
   toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
@@ -392,6 +393,10 @@ function initHeader() {
     targets.forEach((t) => io.observe(t));
   }
   $$("a", nav).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  // Tap on the dimmed page closes the menu
+  document.addEventListener("click", (e) => {
+    if (nav.classList.contains("is-open") && !nav.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
+  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { setOpen(false); toggle.focus(); } });
 }
 
@@ -613,8 +618,29 @@ function openModal(pkg, opts = {}) {
   // Focus the first empty field (package is pre-filled)
   requestAnimationFrame(() => {
     if (opts.view && opts.view !== "form") { $(`[data-view="${opts.view}"]`, modal).focus(); return; }
+    // Phones: do not pop the keyboard open straight away; let the visitor see the whole form first
+    if (window.matchMedia("(pointer: coarse)").matches) { $(".modal-card", modal).focus({ preventScroll: true }); return; }
     const first = $$("input[name]:not([name='company']), select[name]", form).find((el) => !el.value);
     (first || $("#m-name")).focus();
+  });
+}
+
+/* Phones: keep the popup above the on-screen keyboard.
+   visualViewport shrinks when the keyboard opens; lift the sheet by that amount and limit its height. */
+function initKeyboardAwareModal() {
+  const vv = window.visualViewport;
+  if (!modal || !vv) return;
+  const fit = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    modal.style.setProperty("--kb", kb + "px");
+    modal.style.setProperty("--vvh", vv.height + "px");
+  };
+  vv.addEventListener("resize", fit);
+  vv.addEventListener("scroll", fit);
+  fit();
+  modal.addEventListener("focusin", (e) => {
+    if (!e.target.matches("input, select, textarea")) return;
+    setTimeout(() => { fit(); e.target.scrollIntoView({ block: "center", behavior: "smooth" }); }, 300);
   });
 }
 
@@ -848,6 +874,7 @@ function init() {
   initAccordion();
   initForms();
   initModal();
+  initKeyboardAwareModal();
   initClicks();
   injectSchema();
 }
