@@ -321,6 +321,7 @@ function injectSchema() {
       name: "Kashmir Tour Packages",
       itemListElement: $$(".pkg").map((card) => ({
         "@type": "Offer",
+        ...(card.dataset.price ? { price: card.dataset.price, priceCurrency: "INR" } : {}),
         itemOffered: {
           "@type": "TouristTrip",
           name: card.dataset.package,
