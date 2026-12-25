@@ -45,7 +45,7 @@ const CONFIG = {
 
   /* Tracking. Preferred: Google Tag Manager — all events go to window.dataLayer.
      Fallback: if gtmId is empty but adsConversionId is set, conversions are sent with gtag.js directly. */
-  gtmId: "",                            // REPLACE: "GTM-XXXXXXX"
+  gtmId: "GTM-W43FC5TM",                // Google tag is also pasted in the <head> of every page
   adsConversionId: "",                  // optional fallback: "AW-XXXXXXXXX"
   adsLabels: { lead: "", call: "", whatsapp: "" },
   enhancedConversions: false,           // true = add the normalized phone number to generate_lead as user_data (Google Ads Enhanced Conversions). Enable only if your privacy policy covers it.
@@ -112,6 +112,8 @@ function track(event, params = {}) {
    -------------------------------------------------------------------------- */
 function loadTags() {
   window.dataLayer = window.dataLayer || [];
+  // The Google tag in each page's <head> already loads GTM; never load it twice.
+  if (CONFIG.gtmId && document.querySelector('script[src*="googletagmanager.com/gtm.js"]')) return;
   if (CONFIG.gtmId) {
     window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     const s = document.createElement("script");
